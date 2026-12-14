@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CP33 理砂街道摊位总结</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px 12px;background:#f2effb;color:#281c40;font-family:system-ui,"Microsoft YaHei",sans-serif}main{max-width:620px;margin:auto;background:#fdfcfe;padding:22px;border-radius:32px;box-shadow:0 4px 22px #32244726;min-height:80vh}header{position:relative;isolation:isolate;background:linear-gradient(135deg,#e4dcfa,#f4f0ff 52%,#e8e1fb);border-radius:22px;padding:22px 12px 10px;text-align:center;overflow:hidden}header:before,header:after{content:"✦";position:absolute;color:#c6b9ed;z-index:-1}header:before{left:3%;top:12%}header:after{right:3%;top:32%}h1{font-size:clamp(19px,4.8vw,36px);margin:0}button,a{font:inherit;color:inherit;cursor:pointer}button{background:none;border:0}header button{display:block;margin:6px 0 0 auto;text-decoration:underline}.filter,.pill{border:1px solid #cec2e1;border-radius:100px;padding:8px 14px;background:#faf8ff;font-weight:600}.filter{display:inline-flex;align-items:center;gap:8px;margin:18px 0}.track{width:35px;height:21px;background:#c8c6cf;border-radius:20px;padding:3px}.track:after{content:"";display:block;background:white;width:15px;height:15px;border-radius:50%}[aria-checked=true] .track{background:#8770b2}[aria-checked=true] .track:after{margin-left:auto}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{position:relative;border:1px solid #cbbfdc;border-radius:15px;padding:14px;background:linear-gradient(120deg,#fff,#faf9fd)}.card.saved{border-color:#e7bb69;background:#fffaf0}.badge{display:inline-block;padding:2px 10px;border-radius:7px;background:linear-gradient(120deg,#fff0ac,#ffdb77);font-weight:750;font-size:20px}.star{position:absolute;right:2px;top:2px;width:44px;height:44px;font-size:30px;color:#9390a1;z-index:1}.saved .star{color:#d99600}h2{font-size:20px;margin:7px 0 12px;overflow-wrap:anywhere}.detailLink{display:inline-block;text-decoration:none;border-radius:20px;padding:3px 12px;background:#eee8fa;color:#52416f;font-weight:600}.detailLink:after{content:"";position:absolute;inset:0;border-radius:15px}.back{display:inline-block;margin:10px 0 20px}.detail h2{font-size:27px}.detail img{display:block;width:100%;height:auto}.poster{display:block;width:100%;padding:0;margin:12px 0;cursor:zoom-in}.muted{color:#70677e}dialog{max-width:92vw;max-height:90vh;border:1px solid #cbbfdc;border-radius:18px;color:inherit}dialog::backdrop{background:#21182eb3}dialog img{display:block;max-width:100%;height:auto}dialog button{display:block;margin-left:auto}.empty{grid-column:1/-1}@media(max-width:480px){body{padding:8px}main{padding:14px 11px;border-radius:24px}.grid{gap:9px}.card{padding:12px 10px}.badge{font-size:17px}h2{font-size:17px}.detailLink{font-size:14px}}
+body{--outer-gap:clamp(10px,2.8vh,28px);padding-block:var(--outer-gap)}
+main{display:flex;flex-direction:column;max-height:calc(100vh - 2 * var(--outer-gap));max-height:calc(100dvh - 2 * var(--outer-gap));min-height:0;overflow:hidden;padding-bottom:clamp(18px,3vh,28px)}
+header,.filter{flex:none}
+#view{display:flex;flex-direction:column;min-height:0}
+.filter{align-self:flex-start}
+.grid,.detail{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c8bfd9 transparent;padding:2px 5px 2px 2px}
+</style>
+<main><header><h1>CP33 理砂街道摊位总结</h1><button id="credits">Credits</button></header><p id="status" role="status" hidden></p><section id="view"></section></main>
+<template id="credits-list"><div><p><strong>整理</strong>：赤音</p><p><strong>制作</strong>：Codex</p><p><strong>技术支持</strong>：列巴</p></div></template>
+<dialog id="modal" aria-label="详情"><button id="closeModal">关闭 ×</button><div id="content"></div></dialog>
+<script src="./booths.js"></script>
+<script>
+const booths=window.streetBooths || [];
+const view=document.querySelector('#view'), modal=document.querySelector('#modal'), content=document.querySelector('#content');
+const key='cp33-street-wishes';let wishes=new Set(),filtered=false,homeY=0;
+try{wishes=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
+function toggle(id){if(wishes.has(id))wishes.delete(id);else wishes.add(id);try{localStorage.setItem(key,JSON.stringify([...wishes]))}catch{}render()}
+function show(node){content.replaceChildren(node);modal.showModal()}
+document.querySelector('#credits').onclick=()=>show(document.querySelector('#credits-list').content.cloneNode(true));
+document.querySelector('#closeModal').onclick=()=>modal.close();
+function render(){
+ const b=booths.find(item=>location.hash==='#'+encodeURIComponent(item.id));
+ if(b){
+ view.innerHTML='<article class="detail"><a class="back" href="#">‹ 返回摊位列表</a><div><span class="badge"></span></div><h2></h2><p class="sns"></p><button class="pill wish"></button><section class="posters" aria-label="摊宣图"></section></article>';
+ view.querySelector('.badge').textContent=b.id;view.querySelector('h2').textContent=b.name;
+ const sns=view.querySelector('.sns');if(b.sns){const link=document.createElement('a');link.href=b.sns;link.textContent='社团 SNS ↗';link.target='_blank';link.rel='noopener';sns.append(link)}else{sns.textContent='社团 SNS 待补充';sns.className='muted'}
+ const wish=view.querySelector('.wish');wish.textContent=wishes.has(b.id)?'★ 已加入心愿单':'☆ 加入心愿单';wish.setAttribute('aria-pressed',wishes.has(b.id));wish.onclick=()=>{toggle(b.id);view.querySelector('.wish').focus({preventScroll:true})};
+ const posters=view.querySelector('.posters');if(!b.posters.length){posters.innerHTML='<p class="muted">摊宣图待补充</p>'}
+ b.posters.forEach((src,i)=>{const btn=document.createElement('button'),img=new Image();btn.className='poster';img.src=src;img.alt=b.name+'摊宣图 '+(i+1);btn.append(img);btn.onclick=()=>show(img.cloneNode());posters.append(btn)});return
+ }
+ view.innerHTML='<button class="filter" role="switch" aria-checked="'+filtered+'"><span aria-hidden="true">☆</span> 心愿单 <span class="track"></span></button><div class="grid"></div>';
+ view.querySelector('.filter').onclick=()=>{filtered=!filtered;render();view.querySelector('.filter').focus({preventScroll:true})};
+ const grid=view.querySelector('.grid');
+ booths.filter(b=>!filtered||wishes.has(b.id)).forEach(b=>{const saved=wishes.has(b.id),card=document.createElement('article');card.className='card'+(saved?' saved':'');card.innerHTML='<span class="badge"></span><button class="star"></button><h2></h2><a class="detailLink">查看详情 ›</a>';
+ card.querySelector('.badge').textContent=b.id;card.querySelector('h2').textContent=b.name;
+ const link=card.querySelector('a');link.href='#'+encodeURIComponent(b.id);link.setAttribute('aria-label','查看'+b.name+'详情');link.onclick=()=>{homeY=grid.scrollTop};
+ const star=card.querySelector('button');star.textContent=saved?'★':'☆';star.setAttribute('aria-label',b.name+'心愿单');star.setAttribute('aria-pressed',saved);star.dataset.id=b.id;star.onclick=()=>{toggle(b.id);(view.querySelector('[data-id="'+CSS.escape(b.id)+'"]')||view.querySelector('.filter')).focus({preventScroll:true})};grid.append(card)});
+ if(!grid.children.length)grid.innerHTML='<p class="empty">心愿单还是空的。关闭筛选，点摊位上的 ☆ 即可收藏。</p>'
+}
+window.addEventListener('hashchange',()=>{render();const grid=view.querySelector(".grid");if(grid)grid.scrollTop=homeY});
+if(Array.isArray(window.streetBooths)){render()}else{
+ const status=document.querySelector('#status');status.hidden=false;status.textContent='无法载入摊位数据，请检查同目录的 booths.js。'
+}
+</script></html>
